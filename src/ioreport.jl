@@ -294,6 +294,7 @@ function cfio_get_chan()
 	cfrelease(ch3)
 
 	if "IOReportChannels" ∉ cfdict_keys(chan)
+		cfrelease(chan)
 		throw("Failed to get channels in cfio_get_chan")
 	end
 
