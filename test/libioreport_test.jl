@@ -1,12 +1,19 @@
 @testitem "libIOReport" begin
     using Test
-    using MacOSIOReport: CFArrayRef, IOReport
-    using MacOSIOReport: cfdict_keys, cfio_copy_channels, cfdict_get_val
+    using MacOSIOReport: cfdict_keys, cfio_copy_channels, cfrelease
 
     @testset "cfio_copy_channels" begin
         ch = cfio_copy_channels("Invalid", "")
-        @test "IOReportChannels" ∉ cfdict_keys(ch)
+        try
+            @test "IOReportChannels" ∉ cfdict_keys(ch)
+        finally
+            cfrelease(ch)
+        end
     end
+end
+
+@testitem "live IOReport channels" skip=(get(ENV, "MACOSIOREPORT_TEST_CHANNELS", "true") == "false") begin
+    using MacOSIOReport: CFArrayRef, IOReport, cfdict_keys, cfdict_get_val
 
     @testset "IOReport" begin
         ior = IOReport()

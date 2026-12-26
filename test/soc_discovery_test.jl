@@ -141,11 +141,7 @@ end
         calc_freq_final,
         energy_field,
         add_energy!,
-        Metrics,
-        Sampler,
-        SocInfo,
-        IOReport,
-        get_metrics
+        Metrics
 
     @test calc_freq_final(Any[], UInt32[600, 1200]) == (UInt32(0), 0.0f0)
     @test calc_freq_final([(UInt32(600), 0.5f0)], UInt32[]) == (UInt32(0), 0.0f0)
@@ -169,6 +165,10 @@ end
     @test rs.ane_power == 1.0
     @test energy_field("CPU Energy") === :cpu_power
     @test energy_field("DRAM Energy") === nothing
+end
+
+@testitem "live samples without DVFS tables" skip=(get(ENV, "MACOSIOREPORT_TEST_CHANNELS", "true") == "false") begin
+    using MacOSIOReport: Sampler, SocInfo, IOReport, get_metrics
 
     # Real channels with absent DVFS tables must not reach calc_freq assertions.
     sampler = Sampler(SocInfo(UInt32[], UInt32[], UInt32[]), IOReport())

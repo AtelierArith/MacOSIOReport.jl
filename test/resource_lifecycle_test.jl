@@ -1,22 +1,5 @@
-@testitem "resource lifecycle and iterator contract" begin
-    using Test
-    using MacOSIOReport: IOReport, IOReportIterator, Sampler, cfio_get_chan, cfio_get_subs,
-        cfio_get_unitlabel, cfrelease, get_samples
-
-    @testset "IOReport and Sampler cleanup is idempotent" begin
-        report = IOReport()
-        @test isopen(report)
-        close(report)
-        @test !isopen(report)
-        close(report)
-        @test_throws ArgumentError get_samples(report, UInt64(1), UInt64(1))
-
-        sampler = Sampler()
-        @test isopen(sampler)
-        close(sampler)
-        @test !isopen(sampler)
-        close(sampler)
-    end
+@testitem "unit labels" begin
+    using MacOSIOReport: cfio_get_unitlabel, cfrelease
 
     @testset "unit labels tolerate null CoreFoundation values" begin
         empty_channel = ccall(
@@ -33,6 +16,27 @@
         finally
             cfrelease(empty_channel)
         end
+    end
+end
+
+@testitem "resource lifecycle and iterator contract" skip=(get(ENV, "MACOSIOREPORT_TEST_CHANNELS", "true") == "false") begin
+    using Test
+    using MacOSIOReport: IOReport, IOReportIterator, Sampler, cfio_get_chan, cfio_get_subs,
+        cfrelease, get_samples
+
+    @testset "IOReport and Sampler cleanup is idempotent" begin
+        report = IOReport()
+        @test isopen(report)
+        close(report)
+        @test !isopen(report)
+        close(report)
+        @test_throws ArgumentError get_samples(report, UInt64(1), UInt64(1))
+
+        sampler = Sampler()
+        @test isopen(sampler)
+        close(sampler)
+        @test !isopen(sampler)
+        close(sampler)
     end
 
     @testset "sample iterators can be collected and closed early" begin

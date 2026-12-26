@@ -1,4 +1,4 @@
-@testitem "smoke_test" begin
+@testitem "smoke_test" skip=(get(ENV, "MACOSIOREPORT_TEST_CHANNELS", "true") == "false") begin
 
     using Test
     using MacOSIOReport: cfio_get_chan, cfdict_keys, cfio_get_subs
